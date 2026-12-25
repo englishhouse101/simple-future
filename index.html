@@ -1,0 +1,1949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Future — Interactive Lesson &amp; Builder | English House 101</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF CDN for PDF Report generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-surface: #f1f5f9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+    }
+
+    html.dark {
+      --bg-page: #0b1120;
+      --bg-card: #111827;
+      --bg-surface: #1e293b;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Dark mode surface overrides */
+    html.dark main {
+      background-color: var(--bg-card) !important;
+      border-color: var(--border-color) !important;
+    }
+    html.dark aside#sidebarDrawer {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    html.dark .bg-white {
+      background-color: #111827 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/70,
+    html.dark .bg-slate-50\/60 {
+      background-color: #0f172a !important;
+    }
+    html.dark .bg-slate-100,
+    html.dark .bg-slate-100\/90 {
+      background-color: #1e293b !important;
+    }
+    html.dark .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-800,
+    html.dark .text-slate-700 {
+      color: #e2e8f0 !important;
+    }
+    html.dark .text-slate-600,
+    html.dark .text-slate-500 {
+      color: #94a3b8 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/90,
+    html.dark .border-slate-200\/80,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-300 {
+      border-color: #334155 !important;
+    }
+    html.dark .bg-yellow-50\/90,
+    html.dark .bg-yellow-50\/70 {
+      background-color: rgba(245, 158, 11, 0.12) !important;
+    }
+    html.dark .border-amber-200\/90,
+    html.dark .border-amber-300\/90,
+    html.dark .border-amber-200\/80 {
+      border-color: rgba(245, 158, 11, 0.35) !important;
+    }
+    html.dark .text-amber-800,
+    html.dark .text-amber-800\/90,
+    html.dark .text-amber-700\/80 {
+      color: #fcd34d !important;
+    }
+    html.dark .bg-emerald-50\/50,
+    html.dark .bg-emerald-50\/40 {
+      background-color: rgba(16, 185, 129, 0.14) !important;
+    }
+    html.dark .border-emerald-200,
+    html.dark .border-emerald-400 {
+      border-color: rgba(16, 185, 129, 0.42) !important;
+    }
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .bg-rose-50\/40 {
+      background-color: rgba(244, 63, 94, 0.14) !important;
+    }
+    html.dark .border-rose-200,
+    html.dark .border-rose-400 {
+      border-color: rgba(244, 63, 94, 0.42) !important;
+    }
+    html.dark .text-rose-800,
+    html.dark .text-rose-700 {
+      color: #fda4af !important;
+    }
+    html.dark input {
+      background-color: #0f172a !important;
+      color: #f8fafc !important;
+      border-color: #334155 !important;
+    }
+    html.dark select {
+      color: #f8fafc !important;
+    }
+
+    /* Slide-out sidebar drawer with strict z-index layering */
+    #sidebarBackdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background-color: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    #sidebarBackdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #sidebarDrawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 288px;
+      max-width: 85vw;
+      z-index: 1000;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      pointer-events: auto;
+    }
+    #sidebarDrawer.open {
+      transform: translateX(0);
+    }
+
+    /* Grammar slot underline styling */
+    .slot-token {
+      text-decoration-thickness: 2.5px;
+      text-underline-offset: 5px;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .slot-subject { color: #0f172a; text-decoration-line: underline; text-decoration-color: #94a3b8; }
+    .slot-verb { color: #4f46e5; text-decoration-line: underline; text-decoration-color: #6366f1; }
+    .slot-complement { color: #0f766e; text-decoration-line: underline; text-decoration-color: #14b8a6; }
+    .slot-time { color: #b45309; text-decoration-line: underline; text-decoration-color: #d97706; }
+
+    html.dark .slot-subject { color: #f8fafc; text-decoration-color: #64748b; }
+    html.dark .slot-verb { color: #818cf8; text-decoration-color: #818cf8; }
+    html.dark .slot-complement { color: #2dd4bf; text-decoration-color: #2dd4bf; }
+    html.dark .slot-time { color: #fbbf24; text-decoration-color: #fbbf24; }
+
+    .pill-btn {
+      transition: all 0.16s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.45; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeSlide 0.22s ease-out;
+    }
+
+    .howto-panel {
+      transition: max-height 0.28s ease, opacity 0.24s ease, margin 0.24s ease;
+      overflow: hidden;
+    }
+    .howto-closed { max-height: 0; opacity: 0; margin-top: 0; pointer-events: none; }
+    .howto-open { max-height: 420px; opacity: 1; margin-top: 16px; }
+  </style>
+</head>
+<body class="min-h-screen py-5 px-3 sm:px-6 lg:py-8">
+  <!-- Backdrop Overlay (z-index: 900) -->
+  <div id="sidebarBackdrop" aria-hidden="true"></div>
+
+  <!-- Slide-out Hamburger Sidebar Drawer (z-index: 1000) -->
+  <aside
+    id="sidebarDrawer"
+    aria-label="Lesson navigation"
+    class="bg-white border-r border-slate-200 shadow-2xl flex flex-col p-5"
+  >
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div>
+        <p class="text-sm font-extrabold text-slate-900">Simple Future</p>
+        <p class="text-[11px] font-medium text-slate-500">English House 101</p>
+      </div>
+      <button
+        id="sidebarCloseBtn"
+        type="button"
+        aria-label="Close menu"
+        class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mt-4 flex flex-col gap-1.5 flex-1" aria-label="Lesson sections">
+      <button type="button" data-tab="definition" class="nav-tab pill-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer bg-slate-900 text-white shadow-sm flex items-center justify-between">
+        <span>1. Definition &amp; Guide</span>
+      </button>
+      <button type="button" data-tab="builder" class="nav-tab pill-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-between">
+        <span>2. Sentence Builder</span>
+      </button>
+      <button type="button" data-tab="exercises" class="nav-tab pill-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-between">
+        <span>3. Exercises (3 practices)</span>
+        <span id="navProgressBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">0/3</span>
+      </button>
+      <button type="button" data-tab="results" class="nav-tab pill-btn w-full text-left px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer text-slate-600 hover:text-slate-900 hover:bg-slate-100 flex items-center justify-between">
+        <span>4. Result &amp; Send</span>
+      </button>
+    </nav>
+
+    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+      <span class="text-xs font-semibold text-slate-600">Theme</span>
+      <button
+        id="sidebarThemeToggleBtn"
+        type="button"
+        class="pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 cursor-pointer"
+      >
+        <span class="theme-label">Dark</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="max-w-5xl mx-auto">
+    <!-- Main App Card -->
+    <main class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-8">
+      <!-- Clean Single-Row Header (NO divider line underneath) -->
+      <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <button
+            id="hamburgerBtn"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="sidebarDrawer"
+            class="pill-btn mt-0.5 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 cursor-pointer shrink-0"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              Simple Future
+            </h1>
+            <p class="text-sm font-medium text-slate-500 mt-0.5">
+              Interactive Lesson &amp; Builder &middot; English House 101 by Ahmad Dahlan (Alan)
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Voice Accent + Theme Toggle + How to -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex items-center bg-slate-100/90 border border-slate-200/80 rounded-full p-1 gap-1">
+            <span class="text-[11px] font-semibold text-slate-500 pl-2.5">Voice:</span>
+            <select
+              id="accentSelect"
+              aria-label="Speech accent"
+              class="bg-transparent text-xs font-bold text-slate-800 pr-2 py-1 rounded-full focus:outline-none cursor-pointer"
+            >
+              <option value="en-US">US</option>
+              <option value="en-GB">UK</option>
+              <option value="en-AU">AUS</option>
+            </select>
+          </div>
+
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="Toggle light and dark theme"
+            class="pill-btn inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3 py-2 rounded-full cursor-pointer"
+          >
+            <svg id="themeIconSun" class="w-3.5 h-3.5 text-amber-500 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="themeIconMoon" class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <span class="theme-label">Dark</span>
+          </button>
+
+          <button
+            id="howToToggleBtn"
+            type="button"
+            aria-expanded="false"
+            class="pill-btn inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold px-3.5 py-2 rounded-full cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>How to</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Collapsible How-To Panel -->
+      <section id="howToPanel" class="howto-panel howto-closed" aria-hidden="true">
+        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 text-sm text-slate-600 leading-relaxed">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="font-semibold text-slate-800 mb-1.5">How to use this lesson</p>
+              <ul class="space-y-1 text-xs sm:text-sm list-disc list-inside">
+                <li>Use the <strong>Hamburger Menu (&#9776;)</strong> at the top-left to switch between sections.</li>
+                <li><strong>Definition &amp; Guide:</strong> Read the rules and tap any speaker icon to hear examples.</li>
+                <li><strong>Sentence Builder:</strong> Toggle <em>Will (Action)</em> or <em>Be Going To</em> and tap chips to build Simple Future sentences automatically.</li>
+                <li><strong>Exercises:</strong> Complete all 3 practices. Scores remain hidden until you click <strong>Submit</strong>.</li>
+                <li><strong>Result &amp; Send:</strong> Enter your name to download a PDF, share on WhatsApp, or send your results to your teacher's Gmail.</li>
+              </ul>
+            </div>
+            <button id="howToCloseBtn" type="button" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer" aria-label="Close instructions">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 1: DEFINITION & GUIDE                                -->
+      <!-- ============================================================ -->
+      <section id="tab-definition" class="tab-panel mt-7 animate-fade space-y-6">
+        <div class="rounded-2xl border border-amber-200/90 bg-yellow-50/70 p-5 sm:p-6">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-1.5">What is the Simple Future?</p>
+          <p class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium">
+            We use the <strong>Simple Future</strong> to talk about actions or events that will happen after now. The two most common forms are <strong>will + V1</strong> (for quick decisions, promises, and predictions) and <strong>be going to + V1</strong> (for plans and predictions based on evidence).
+          </p>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">When to use it</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5" id="guideUsesGrid"></div>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Sentence Formulas</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-slate-200 p-5 bg-white">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                <h3 class="text-base font-bold text-slate-900">Will (S + will + V1)</h3>
+              </div>
+              <div class="space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="text-[11px] font-bold uppercase text-emerald-700 block mb-0.5">Affirmative (+)</span>
+                  <span class="font-semibold text-slate-800">Subject + will + V1 + Object</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="text-[11px] font-bold uppercase text-rose-700 block mb-0.5">Negative (&minus;)</span>
+                  <span class="font-semibold text-slate-800">Subject + will not (won't) + V1 + Object</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="text-[11px] font-bold uppercase text-indigo-700 block mb-0.5">Question (?)</span>
+                  <span class="font-semibold text-slate-800">Will + Subject + V1 + Object ?</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 p-5 bg-white">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                <h3 class="text-base font-bold text-slate-900">Be Going To (am/is/are + going to + V1)</h3>
+              </div>
+              <div class="space-y-2.5 text-sm">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="text-[11px] font-bold uppercase text-emerald-700 block mb-0.5">Affirmative (+)</span>
+                  <span class="font-semibold text-slate-800">Subject + am/is/are + going to + V1 + Object</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="text-[11px] font-bold uppercase text-rose-700 block mb-0.5">Negative (&minus;)</span>
+                  <span class="font-semibold text-slate-800">Subject + am/is/are + not + going to + V1 + Object</span>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+                  <span class="text-[11px] font-bold uppercase text-indigo-700 block mb-0.5">Question (?)</span>
+                  <span class="font-semibold text-slate-800">Am/Is/Are + Subject + going to + V1 + Object ?</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Quick Comparison: Will vs. Be Going To</h2>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200">
+            <table class="w-full text-left text-sm">
+              <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-bold">Form</th>
+                  <th class="px-4 py-3 font-bold">Main Use</th>
+                  <th class="px-4 py-3 font-bold">Example</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-slate-900">will + V1</td>
+                  <td class="px-4 py-3">Instant decisions, promises, offers</td>
+                  <td class="px-4 py-3">I <strong>will help</strong> you carry those bags.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-slate-900">will + V1</td>
+                  <td class="px-4 py-3">Predictions based on opinion (<em>I think</em>)</td>
+                  <td class="px-4 py-3">I think it <strong>will be</strong> sunny tomorrow.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-slate-900">be going to + V1</td>
+                  <td class="px-4 py-3">Prior plans &amp; intentions</td>
+                  <td class="px-4 py-3">She <strong>is going to visit</strong> Bali next month.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-3 font-semibold text-slate-900">be going to + V1</td>
+                  <td class="px-4 py-3">Predictions based on clear evidence</td>
+                  <td class="px-4 py-3">Look at those clouds! It <strong>is going to rain</strong>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3">Common Future Time Expressions</h2>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">tomorrow</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">tonight</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">next week</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">next month</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold">next year</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">soon</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">later</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">in two days</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">this weekend</span>
+            <span class="px-3.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold">in the future</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 2: SENTENCE BUILDER                                  -->
+      <!-- ============================================================ -->
+      <section id="tab-builder" class="tab-panel hidden mt-7 animate-fade">
+        <div class="flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex flex-wrap items-center bg-slate-100 border border-slate-200/70 rounded-full p-1 gap-1" role="tablist" aria-label="Sentence polarity">
+              <button type="button" data-polarity="affirmative" class="polarity-btn pill-btn px-4 py-1.5 rounded-full text-sm font-semibold cursor-pointer bg-slate-900 text-white shadow-sm">
+                Affirmative
+              </button>
+              <button type="button" data-polarity="negative" class="polarity-btn pill-btn px-4 py-1.5 rounded-full text-sm font-semibold cursor-pointer text-slate-600 hover:text-slate-900">
+                Negative
+              </button>
+              <button type="button" data-polarity="question" class="polarity-btn pill-btn px-4 py-1.5 rounded-full text-sm font-semibold cursor-pointer text-slate-600 hover:text-slate-900">
+                Question
+              </button>
+            </div>
+
+            <div id="contractionWrap" class="hidden items-center bg-slate-100 border border-slate-200/70 rounded-full p-1 gap-1">
+              <button type="button" data-contract="full" class="contract-btn pill-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer text-slate-600 hover:text-slate-900">
+                Full form
+              </button>
+              <button type="button" data-contract="short" class="contract-btn pill-btn px-3 py-1 rounded-full text-xs font-semibold cursor-pointer bg-white text-slate-900 shadow-sm">
+                Contraction
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="inline-flex flex-wrap items-center bg-slate-100 border border-slate-200/70 rounded-full p-1 gap-1" role="tablist" aria-label="Future form">
+              <button type="button" data-verbtype="will" class="verbtype-btn pill-btn px-4 py-1.5 rounded-full text-sm font-semibold cursor-pointer bg-amber-400 text-slate-900 shadow-sm">
+                Will (S + will + V1)
+              </button>
+              <button type="button" data-verbtype="goingto" class="verbtype-btn pill-btn px-4 py-1.5 rounded-full text-sm font-semibold cursor-pointer text-slate-600 hover:text-slate-900">
+                Be Going To (am/is/are + going to)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 rounded-2xl border-2 border-amber-300/90 bg-yellow-50/90 p-5 sm:p-7 shadow-[0_2px_10px_rgba(234,179,8,0.08)]">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+            <p id="formulaLabel" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-amber-800/90">
+              AFFIRMATIVE: SUBJECT + WILL + V1 + OBJECT + TIME
+            </p>
+            <span id="grammarHint" class="text-[11px] font-medium text-amber-700/80 hidden sm:inline">
+              Always use base verb (V1) after will
+            </span>
+          </div>
+
+          <div id="sentenceOutput" class="text-2xl sm:text-[1.75rem] font-extrabold leading-snug text-slate-900 tracking-tight min-h-[2.5rem]"></div>
+
+          <div class="mt-5 pt-4 border-t border-amber-200/80 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span> Subject</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> <span id="legendVerbLabel">Will + Verb</span></span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-700"></span> Complement</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-700"></span> Time</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="cardListenBtn" type="button" class="pill-btn inline-flex items-center gap-1.5 bg-white hover:bg-amber-100/70 text-slate-800 border border-amber-300/90 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <span>Listen</span>
+              </button>
+
+              <button id="copyBtn" type="button" class="pill-btn inline-flex items-center gap-1.5 bg-white hover:bg-amber-100/70 text-slate-800 border border-amber-300/90 text-xs font-semibold px-3 py-1.5 rounded-full cursor-pointer">
+                <svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <span id="copyBtnLabel">Copy</span>
+              </button>
+
+              <button id="randomizeBtn" type="button" class="pill-btn inline-flex items-center gap-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 3 21 3 21 8"></polyline>
+                  <line x1="4" y1="20" x2="21" y2="3"></line>
+                  <polyline points="21 16 21 21 16 21"></polyline>
+                  <line x1="15" y1="15" x2="21" y2="21"></line>
+                  <line x1="4" y1="4" x2="9" y2="9"></line>
+                </svg>
+                <span>Randomize</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="selectorRows" class="mt-8 space-y-6"></div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 3: EXERCISES (3 PRACTICES)                           -->
+      <!-- ============================================================ -->
+      <section id="tab-exercises" class="tab-panel hidden mt-7 animate-fade">
+        <div class="flex flex-wrap gap-2 mb-6">
+          <button type="button" data-practice="mc" class="practice-tab pill-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-slate-900 text-white shadow-sm inline-flex items-center gap-2">
+            <span>Practice 1: Multiple Choice</span>
+            <span id="badge-mc" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">10 Qs</span>
+          </button>
+          <button type="button" data-practice="fitb" class="practice-tab pill-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 inline-flex items-center gap-2">
+            <span>Practice 2: Fill in the Blank</span>
+            <span id="badge-fitb" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">10 Qs</span>
+          </button>
+          <button type="button" data-practice="scramble" class="practice-tab pill-btn px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200 inline-flex items-center gap-2">
+            <span>Practice 3: Sentence Unscramble</span>
+            <span id="badge-scramble" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">8 Qs</span>
+          </button>
+        </div>
+
+        <div id="practice-mc" class="practice-panel space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Multiple Choice</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Choose the correct Simple Future form. Scores appear after you click Submit.</p>
+            </div>
+            <div id="mcScoreBanner" class="hidden text-sm font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+          </div>
+          <div id="mcQuestionsList" class="space-y-4"></div>
+          <div class="pt-3 flex flex-wrap items-center gap-3">
+            <button id="mcSubmitBtn" type="button" class="pill-btn px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer shadow-sm">Submit Practice 1</button>
+            <button id="mcResetBtn" type="button" class="pill-btn hidden px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold cursor-pointer">Try Again</button>
+          </div>
+        </div>
+
+        <div id="practice-fitb" class="practice-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Fill in the Blank</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Type the correct Simple Future form (e.g., <em>will visit</em>, <em>won't go</em>, or <em>is going to study</em>).</p>
+            </div>
+            <div id="fitbScoreBanner" class="hidden text-sm font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+          </div>
+          <div id="fitbQuestionsList" class="space-y-3.5"></div>
+          <div class="pt-3 flex flex-wrap items-center gap-3">
+            <button id="fitbSubmitBtn" type="button" class="pill-btn px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer shadow-sm">Submit Practice 2</button>
+            <button id="fitbResetBtn" type="button" class="pill-btn hidden px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold cursor-pointer">Try Again</button>
+          </div>
+        </div>
+
+        <div id="practice-scramble" class="practice-panel hidden space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Sentence Unscramble</h2>
+              <p class="text-xs sm:text-sm text-slate-500">Tap the word chips in order to build a correct Simple Future sentence.</p>
+            </div>
+            <div id="scrambleScoreBanner" class="hidden text-sm font-bold px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"></div>
+          </div>
+          <div id="scrambleQuestionsList" class="space-y-4"></div>
+          <div class="pt-3 flex flex-wrap items-center gap-3">
+            <button id="scrambleSubmitBtn" type="button" class="pill-btn px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer shadow-sm">Submit Practice 3</button>
+            <button id="scrambleResetBtn" type="button" class="pill-btn hidden px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-sm font-semibold cursor-pointer">Try Again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- SECTION 4: RESULT & SEND                                     -->
+      <!-- ============================================================ -->
+      <section id="tab-results" class="tab-panel hidden mt-7 animate-fade space-y-6">
+        <div class="rounded-2xl border border-slate-200 p-5 sm:p-6 bg-slate-50/70">
+          <h2 class="text-base font-bold text-slate-900 mb-1">Student Information</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mb-4">Enter your name and complete at least one practice exercise before sending your result.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label for="studentName" class="block text-xs font-bold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+              <input id="studentName" type="text" placeholder="e.g., Siti Rahma" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            </div>
+            <div>
+              <label for="studentClass" class="block text-xs font-bold text-slate-700 mb-1">Class (optional)</label>
+              <input id="studentClass" type="text" placeholder="e.g., Morning Class" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            </div>
+            <div>
+              <label for="studentEmail" class="block text-xs font-bold text-slate-700 mb-1">Email (optional)</label>
+              <input id="studentEmail" type="email" placeholder="e.g., siti@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/20 focus:border-slate-900" />
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 p-5 sm:p-6 bg-white">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Your Practice Summary</h2>
+              <p class="text-xs text-slate-500">Only submitted practices are included in your final score.</p>
+            </div>
+            <div id="overallScoreChip" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-slate-800 text-sm font-extrabold">
+              Overall: 0 / 0 (0%)
+            </div>
+          </div>
+          <div id="resultsBreakdown" class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+          <button id="sendGmailBtn" type="button" class="pill-btn inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold cursor-pointer shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span id="sendGmailLabel">Send to Teacher's Gmail</span>
+          </button>
+
+          <button id="downloadPdfBtn" type="button" class="pill-btn inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-sm font-semibold cursor-pointer">
+            <svg class="w-4 h-4 text-rose-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Download PDF Report</span>
+          </button>
+
+          <button id="shareWhatsappBtn" type="button" class="pill-btn inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer shadow-sm">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+            <span>Share via WhatsApp</span>
+          </button>
+        </div>
+
+        <div id="sendStatusBox" class="hidden rounded-xl p-4 text-sm font-medium border"></div>
+      </section>
+
+      <!-- Toast Notification -->
+      <div
+        id="toast"
+        role="status"
+        aria-live="polite"
+        class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-[1100]"
+      >
+        Copied to clipboard
+      </div>
+    </main>
+
+    <footer class="text-center mt-5 text-xs text-slate-400">
+      English House 101 by Ahmad Dahlan (Alan)
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // TEACHER CONFIGURATION: Google Apps Script exec URL
+      // ============================================================
+      const GMAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbyTq8tFS18b8d39tAk9CmFdzGziWlCOFug5SlJQTlPxSh3-mRDDeHtEt230UAtcw0AC/exec";
+
+      // ============================================================
+      // LESSON DATA (SIMPLE FUTURE)
+      // ============================================================
+      const GUIDE_USES = [
+        { title: 'Instant Decisions', desc: 'Decisions made right at the moment of speaking.', example: 'It is cold. I will close the window.' },
+        { title: 'Promises & Offers', desc: 'Promising to do something or offering help.', example: 'I will help you with your homework tonight.' },
+        { title: 'Planned Future Actions', desc: 'Intentions and plans decided before speaking (be going to).', example: 'She is going to visit her family next week.' },
+        { title: 'Predictions', desc: 'Guessing what will happen based on opinion or evidence.', example: 'Look at the dark clouds! It is going to rain.' },
+      ];
+
+      const SUBJECTS = [
+        { label: 'I', be: 'am' },
+        { label: 'You', be: 'are' },
+        { label: 'We', be: 'are' },
+        { label: 'They', be: 'are' },
+        { label: 'He', be: 'is' },
+        { label: 'She', be: 'is' },
+        { label: 'My friend', be: 'is' },
+        { label: 'The students', be: 'are' },
+      ];
+
+      const FUTURE_TIMES = ['None', 'tomorrow', 'tonight', 'next week', 'next month', 'this weekend'];
+
+      const FUTURE_VERBS = [
+        { base: 'study', complements: ['English', 'for the exam', 'at the library'] },
+        { base: 'visit', complements: ['my grandparents', 'Bali', 'the museum'] },
+        { base: 'watch', complements: ['a new movie', 'the match', 'the presentation'] },
+        { base: 'buy', complements: ['a laptop', 'some coffee', 'new books'] },
+        { base: 'call', complements: ['my teacher', 'you back', 'my parents'] },
+        { base: 'travel', complements: ['to Jakarta', 'by train', 'with my family'] },
+        { base: 'finish', complements: ['the project', 'my homework', 'the report'] },
+        { base: 'have', complements: ['dinner together', 'an English class', 'a meeting'] },
+      ];
+
+      const MC_QUESTIONS = [
+        { q: 'I think it ___ tomorrow morning.', opts: ['rain', 'rains', 'will rain', 'rained'], ans: 2, exp: 'Use "will + V1" for predictions based on opinion ("I think").' },
+        { q: 'She ___ visit her grandmother next weekend. (already planned)', opts: ['is going to', 'will going to', 'are going to', 'going to'], ans: 0, exp: 'Use "is going to" with "She" for prior plans.' },
+        { q: 'They ___ come to the party tonight.', opts: ["don't", "won't", "aren't will", "didn't"], ans: 1, exp: 'The negative contraction of "will not" is "won\'t".' },
+        { q: '___ you help me carry this box?', opts: ['Do', 'Are', 'Will', 'Did'], ans: 2, exp: 'Use "Will" to make polite requests or offers.' },
+        { q: 'Look at those dark clouds! It ___ rain.', opts: ['is going to', 'will be', 'are going to', 'going to'], ans: 0, exp: 'Use "be going to" for predictions based on clear present evidence.' },
+        { q: 'We ___ going to watch a movie tonight.', opts: ['is', 'am', 'are', 'will'], ans: 2, exp: 'The subject "We" takes "are" before "going to".' },
+        { q: 'He will ___ you as soon as he arrives.', opts: ['calls', 'called', 'calling', 'call'], ans: 3, exp: 'Always use the base verb (V1) after "will".' },
+        { q: '___ they going to join the English class?', opts: ['Will', 'Are', 'Is', 'Do'], ans: 1, exp: 'Use "Are" with "they" in "be going to" questions.' },
+        { q: 'Don\'t worry! I ___ forget your birthday.', opts: ["won't", "am not", "don't", "didn't"], ans: 0, exp: 'Use "won\'t" + V1 for promises.' },
+        { q: 'I ___ going to start a new course next month.', opts: ['is', 'are', 'am', 'will'], ans: 2, exp: 'The subject "I" takes "am" before "going to".' },
+      ];
+
+      const FITB_QUESTIONS = [
+        { before: 'I promise I', verb: 'call', after: 'you tonight. (will)', ans: ['will call', "'ll call"] },
+        { before: 'She', verb: 'visit', after: 'Japan next year. (going to)', ans: ['is going to visit'] },
+        { before: 'They', verb: 'not / go', after: 'to the beach tomorrow. (will)', ans: ["won't go", 'will not go'] },
+        { before: 'We', verb: 'study', after: 'together this weekend. (going to)', ans: ['are going to study'] },
+        { before: 'He', verb: 'finish', after: 'the project soon. (will)', ans: ['will finish', "'ll finish"] },
+        { before: 'I', verb: 'buy', after: 'a new phone next month. (going to)', ans: ['am going to buy'] },
+        { before: 'The train', verb: 'arrive', after: 'in ten minutes. (will)', ans: ['will arrive'] },
+        { before: 'You', verb: 'be', after: 'a great teacher. (will)', ans: ['will be', "'ll be"] },
+        { before: 'My sister', verb: 'not / cook', after: 'dinner tonight. (going to)', ans: ["isn't going to cook", 'is not going to cook'] },
+        { before: 'It', verb: 'rain', after: 'later tonight. (will)', ans: ['will rain'] },
+      ];
+
+      const SCRAMBLE_QUESTIONS = [
+        { words: ['I', 'will', 'call', 'you', 'tomorrow.'], target: 'I will call you tomorrow.' },
+        { words: ['She', 'is', 'going', 'to', 'study', 'English.'], target: 'She is going to study English.' },
+        { words: ['Will', 'you', 'help', 'me', 'tonight?'], target: 'Will you help me tonight?' },
+        { words: ['They', "won't", 'be', 'late', 'tomorrow.'], target: "They won't be late tomorrow." },
+        { words: ['We', 'are', 'going', 'to', 'visit', 'Bali.'], target: 'We are going to visit Bali.' },
+        { words: ['Are', 'you', 'going', 'to', 'come?'], target: 'Are you going to come?' },
+        { words: ['He', 'will', 'finish', 'the', 'work', 'soon.'], target: 'He will finish the work soon.' },
+        { words: ['It', 'is', 'going', 'to', 'rain', 'soon.'], target: 'It is going to rain soon.' },
+      ];
+
+      // ============================================================
+      // HELPERS & STATE
+      // ============================================================
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function span(text, cls) {
+        return `<span class="slot-token ${cls}">${escapeHtml(text)}</span>`;
+      }
+      function formatSubjectMid(label) {
+        return label === 'I' ? 'I' : label.charAt(0).toLowerCase() + label.slice(1);
+      }
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        toastEl.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove('opacity-100');
+          toastEl.classList.add('opacity-0');
+        }, 1800);
+      }
+
+      const accentSelect = document.getElementById('accentSelect');
+      function speakText(text) {
+        if (!('speechSynthesis' in window)) {
+          showToast('Speech not supported in this browser');
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          const targetLang = accentSelect.value;
+          utter.lang = targetLang;
+          const voices = window.speechSynthesis.getVoices();
+          const match = voices.find((v) => v.lang && v.lang.toLowerCase() === targetLang.toLowerCase()) ||
+                        voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(targetLang.split('-')[0].toLowerCase()));
+          if (match) utter.voice = match;
+          utter.rate = 0.95;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          showToast('Could not play audio');
+        }
+      }
+
+      const state = {
+        activeTab: 'definition',
+        activePractice: 'mc',
+        polarity: 'affirmative',
+        verbType: 'will',
+        contraction: true,
+        plainSentence: '',
+        subjectIndex: 0,
+        verbIndex: 0,
+        complementIndex: 0,
+        timeIndex: 1,
+        exercises: {
+          mc: { answers: {}, submitted: false, score: 0, total: MC_QUESTIONS.length },
+          fitb: { answers: {}, submitted: false, score: 0, total: FITB_QUESTIONS.length },
+          scramble: {
+            placed: SCRAMBLE_QUESTIONS.map(() => []),
+            pools: SCRAMBLE_QUESTIONS.map((q) => shuffleArray(q.words.slice())),
+            submitted: false,
+            score: 0,
+            total: SCRAMBLE_QUESTIONS.length,
+          },
+        },
+      };
+
+      // ============================================================
+      // THEME TOGGLE (LIGHT / DARK)
+      // ============================================================
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const sidebarThemeToggleBtn = document.getElementById('sidebarThemeToggleBtn');
+      const themeIconSun = document.getElementById('themeIconSun');
+      const themeIconMoon = document.getElementById('themeIconMoon');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        themeIconSun.classList.toggle('hidden', !isDark);
+        themeIconMoon.classList.toggle('hidden', isDark);
+        document.querySelectorAll('.theme-label').forEach((el) => {
+          el.textContent = isDark ? 'Light' : 'Dark';
+        });
+        try { localStorage.setItem('simple_future_theme', theme); } catch (err) {}
+      }
+
+      function toggleTheme() {
+        applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+      }
+
+      themeToggleBtn.addEventListener('click', toggleTheme);
+      sidebarThemeToggleBtn.addEventListener('click', toggleTheme);
+
+      try {
+        applyTheme(localStorage.getItem('simple_future_theme') === 'dark' ? 'dark' : 'light');
+      } catch (err) {
+        applyTheme('light');
+      }
+
+      // ============================================================
+      // EXCLUSIVE HAMBURGER MENU NAVIGATION
+      // ============================================================
+      const hamburgerBtn = document.getElementById('hamburgerBtn');
+      const sidebarDrawer = document.getElementById('sidebarDrawer');
+      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+      const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+
+      function setSidebar(open) {
+        sidebarDrawer.classList.toggle('open', open);
+        sidebarBackdrop.classList.toggle('open', open);
+        hamburgerBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      hamburgerBtn.addEventListener('click', () => setSidebar(true));
+      sidebarCloseBtn.addEventListener('click', () => setSidebar(false));
+      sidebarBackdrop.addEventListener('click', () => setSidebar(false));
+
+      const navTabs = document.querySelectorAll('#sidebarDrawer .nav-tab');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        navTabs.forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.classList.toggle('bg-slate-900', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('hover:text-slate-900', !active);
+          btn.classList.toggle('hover:bg-slate-100', !active);
+        });
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+        });
+        if (tabName === 'results') renderResultsTab();
+        setSidebar(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      navTabs.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // How-To panel
+      const howToToggleBtn = document.getElementById('howToToggleBtn');
+      const howToCloseBtn = document.getElementById('howToCloseBtn');
+      const howToPanel = document.getElementById('howToPanel');
+      function setHowTo(open) {
+        howToPanel.classList.toggle('howto-open', open);
+        howToPanel.classList.toggle('howto-closed', !open);
+        howToPanel.setAttribute('aria-hidden', String(!open));
+        howToToggleBtn.setAttribute('aria-expanded', String(open));
+      }
+      howToToggleBtn.addEventListener('click', () => setHowTo(!howToPanel.classList.contains('howto-open')));
+      howToCloseBtn.addEventListener('click', () => setHowTo(false));
+
+      // ============================================================
+      // SECTION 1: RENDER DEFINITION & GUIDE
+      // ============================================================
+      const guideUsesGrid = document.getElementById('guideUsesGrid');
+      GUIDE_USES.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'rounded-2xl border border-slate-200 bg-white p-4 flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.desc)}</p>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
+            <span class="text-sm font-semibold text-indigo-700">&ldquo;${escapeHtml(item.example)}&rdquo;</span>
+            <button type="button" class="pill-btn shrink-0 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 inline-flex items-center justify-center cursor-pointer" title="Listen">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+            </button>
+          </div>
+        `;
+        card.querySelector('button').addEventListener('click', () => speakText(item.example));
+        guideUsesGrid.appendChild(card);
+      });
+
+      // ============================================================
+      // SECTION 2: SENTENCE BUILDER
+      // ============================================================
+      const polarityBtns = document.querySelectorAll('.polarity-btn');
+      const verbtypeBtns = document.querySelectorAll('.verbtype-btn');
+      const contractBtns = document.querySelectorAll('.contract-btn');
+      const contractionWrap = document.getElementById('contractionWrap');
+      const formulaLabel = document.getElementById('formulaLabel');
+      const grammarHint = document.getElementById('grammarHint');
+      const sentenceOutput = document.getElementById('sentenceOutput');
+      const legendVerbLabel = document.getElementById('legendVerbLabel');
+      const selectorRows = document.getElementById('selectorRows');
+
+      function buildWillSentence() {
+        const subj = SUBJECTS[state.subjectIndex];
+        const verb = FUTURE_VERBS[state.verbIndex];
+        const comp = verb.complements[state.complementIndex] || verb.complements[0];
+        const time = FUTURE_TIMES[state.timeIndex];
+        const hasTime = time !== 'None';
+        const subjMid = formatSubjectMid(subj.label);
+
+        let formula = '', hint = '', htmlParts = [], textParts = [];
+
+        if (state.polarity === 'affirmative') {
+          formula = hasTime ? 'AFFIRMATIVE: SUBJECT + WILL + V1 + OBJECT + TIME' : 'AFFIRMATIVE: SUBJECT + WILL + V1 + OBJECT';
+          hint = `Always use base verb (${verb.base}) after will`;
+          htmlParts.push(span(subj.label, 'slot-subject')); textParts.push(subj.label);
+          htmlParts.push(span(`will ${verb.base}`, 'slot-verb')); textParts.push(`will ${verb.base}`);
+          htmlParts.push(span(comp, 'slot-complement')); textParts.push(comp);
+          if (hasTime) { htmlParts.push(span(time, 'slot-time')); textParts.push(time); }
+          return { formula, hint, html: `&ldquo;${htmlParts.join(' ')}.&rdquo;`, plain: `${textParts.join(' ')}.` };
+        }
+
+        if (state.polarity === 'negative') {
+          const aux = state.contraction ? "won't" : 'will not';
+          formula = hasTime ? 'NEGATIVE: SUBJECT + WILL NOT + V1 + OBJECT + TIME' : 'NEGATIVE: SUBJECT + WILL NOT + V1 + OBJECT';
+          hint = `Uses ${aux} + base verb (${verb.base})`;
+          htmlParts.push(span(subj.label, 'slot-subject')); textParts.push(subj.label);
+          htmlParts.push(span(`${aux} ${verb.base}`, 'slot-verb')); textParts.push(`${aux} ${verb.base}`);
+          htmlParts.push(span(comp, 'slot-complement')); textParts.push(comp);
+          if (hasTime) { htmlParts.push(span(time, 'slot-time')); textParts.push(time); }
+          return { formula, hint, html: `&ldquo;${htmlParts.join(' ')}.&rdquo;`, plain: `${textParts.join(' ')}.` };
+        }
+
+        formula = hasTime ? 'QUESTION: WILL + SUBJECT + V1 + OBJECT + TIME ?' : 'QUESTION: WILL + SUBJECT + V1 + OBJECT ?';
+        hint = `Starts with Will + base verb (${verb.base})`;
+        htmlParts.push(span('Will', 'slot-verb')); textParts.push('Will');
+        htmlParts.push(span(subjMid, 'slot-subject')); textParts.push(subjMid);
+        htmlParts.push(span(verb.base, 'slot-verb')); textParts.push(verb.base);
+        htmlParts.push(span(comp, 'slot-complement')); textParts.push(comp);
+        if (hasTime) { htmlParts.push(span(time, 'slot-time')); textParts.push(time); }
+        return { formula, hint, html: `&ldquo;${htmlParts.join(' ')}?&rdquo;`, plain: `${textParts.join(' ')}?` };
+      }
+
+      function buildGoingToSentence() {
+        const subj = SUBJECTS[state.subjectIndex];
+        const verb = FUTURE_VERBS[state.verbIndex];
+        const comp = verb.complements[state.complementIndex] || verb.complements[0];
+        const time = FUTURE_TIMES[state.timeIndex];
+        const hasTime = time !== 'None';
+        const subjMid = formatSubjectMid(subj.label);
+
+        let formula = '', hint = '', htmlParts = [], textParts = [];
+
+        if (state.polarity === 'affirmative') {
+          formula = hasTime ? 'AFFIRMATIVE: SUBJECT + AM/IS/ARE + GOING TO + V1 + TIME' : 'AFFIRMATIVE: SUBJECT + AM/IS/ARE + GOING TO + V1';
+          hint = `${subj.label} → ${subj.be} going to ${verb.base}`;
+          htmlParts.push(span(subj.label, 'slot-subject')); textParts.push(subj.label);
+          htmlParts.push(span(`${subj.be} going to ${verb.base}`, 'slot-verb')); textParts.push(`${subj.be} going to ${verb.base}`);
+          htmlParts.push(span(comp, 'slot-complement')); textParts.push(comp);
+          if (hasTime) { htmlParts.push(span(time, 'slot-time')); textParts.push(time); }
+          return { formula, hint, html: `&ldquo;${htmlParts.join(' ')}.&rdquo;`, plain: `${textParts.join(' ')}.` };
+        }
+
+        if (state.polarity === 'negative') {
+          const beNeg = subj.be === 'am'
+            ? (state.contraction ? "'m not" : 'am not')
+            : subj.be === 'is'
+              ? (state.contraction ? "isn't" : 'is not')
+              : (state.contraction ? "aren't" : 'are not');
+          formula = hasTime ? 'NEGATIVE: SUBJECT + AM/IS/ARE + NOT + GOING TO + V1 + TIME' : 'NEGATIVE: SUBJECT + AM/IS/ARE + NOT + GOING TO + V1';
+          hint = subj.be === 'am' && state.contraction ? "I + 'm not going to" : `Uses ${beNeg} going to`;
+          if (subj.be === 'am' && state.contraction) {
+            htmlParts.push(span("I'm", 'slot-subject')); textParts.push("I'm");
+            htmlParts.push(span(`not going to ${verb.base}`, 'slot-verb')); textParts.push(`not going to ${verb.base}`);
+          } else {
+            htmlParts.push(span(subj.label, 'slot-subject')); textParts.push(subj.label);
+            htmlParts.push(span(`${beNeg} going to ${verb.base}`, 'slot-verb')); textParts.push(`${beNeg} going to ${verb.base}`);
+          }
+          htmlParts.push(span(comp, 'slot-complement')); textParts.push(comp);
+          if (hasTime) { htmlParts.push(span(time, 'slot-time')); textParts.push(time); }
+          return { formula, hint, html: `&ldquo;${htmlParts.join(' ')}.&rdquo;`, plain: `${textParts.join(' ')}.` };
+        }
+
+        const beQ = subj.be.charAt(0).toUpperCase() + subj.be.slice(1);
+        formula = hasTime ? 'QUESTION: AM/IS/ARE + SUBJECT + GOING TO + V1 + TIME ?' : 'QUESTION: AM/IS/ARE + SUBJECT + GOING TO + V1 ?';
+        hint = `Starts with ${beQ} + ${subjMid} + going to`;
+        htmlParts.push(span(beQ, 'slot-verb')); textParts.push(beQ);
+        htmlParts.push(span(subjMid, 'slot-subject')); textParts.push(subjMid);
+        htmlParts.push(span(`going to ${verb.base}`, 'slot-verb')); textParts.push(`going to ${verb.base}`);
+        htmlParts.push(span(comp, 'slot-complement')); textParts.push(comp);
+        if (hasTime) { htmlParts.push(span(time, 'slot-time')); textParts.push(time); }
+        return { formula, hint, html: `&ldquo;${htmlParts.join(' ')}?&rdquo;`, plain: `${textParts.join(' ')}?` };
+      }
+
+      function createChipRow(title, items, activeIndex, onSelect) {
+        const group = document.createElement('div');
+        const h = document.createElement('h3');
+        h.className = 'text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5';
+        h.textContent = `${title} (CLICK ONE)`;
+        group.appendChild(h);
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap gap-2';
+        items.forEach((label, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = label;
+          btn.className = idx === activeIndex
+            ? 'pill-btn px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white border border-slate-900 shadow-sm cursor-pointer'
+            : 'pill-btn px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-slate-300 hover:bg-slate-50 cursor-pointer';
+          btn.addEventListener('click', () => onSelect(idx));
+          row.appendChild(btn);
+        });
+        group.appendChild(row);
+        return group;
+      }
+
+      function updateBuilder() {
+        polarityBtns.forEach((btn) => {
+          const a = btn.dataset.polarity === state.polarity;
+          btn.classList.toggle('bg-slate-900', a);
+          btn.classList.toggle('text-white', a);
+          btn.classList.toggle('shadow-sm', a);
+          btn.classList.toggle('text-slate-600', !a);
+        });
+        verbtypeBtns.forEach((btn) => {
+          const a = btn.dataset.verbtype === state.verbType;
+          btn.classList.toggle('bg-amber-400', a);
+          btn.classList.toggle('text-slate-900', a);
+          btn.classList.toggle('shadow-sm', a);
+          btn.classList.toggle('text-slate-600', !a);
+        });
+        contractionWrap.classList.toggle('hidden', state.polarity !== 'negative');
+        contractionWrap.classList.toggle('inline-flex', state.polarity === 'negative');
+        contractBtns.forEach((btn) => {
+          const a = (btn.dataset.contract === 'short') === state.contraction;
+          btn.classList.toggle('bg-white', a);
+          btn.classList.toggle('text-slate-900', a);
+          btn.classList.toggle('shadow-sm', a);
+          btn.classList.toggle('text-slate-600', !a);
+        });
+        legendVerbLabel.textContent = state.verbType === 'will' ? 'Will + Verb' : 'Be Going To + Verb';
+
+        const res = state.verbType === 'will' ? buildWillSentence() : buildGoingToSentence();
+        formulaLabel.textContent = res.formula;
+        grammarHint.textContent = res.hint;
+        sentenceOutput.innerHTML = res.html;
+        state.plainSentence = res.plain;
+
+        const v = FUTURE_VERBS[state.verbIndex];
+        selectorRows.innerHTML = '';
+        selectorRows.appendChild(createChipRow('SUBJECT', SUBJECTS.map((s) => s.label), state.subjectIndex, (i) => { state.subjectIndex = i; updateBuilder(); }));
+        selectorRows.appendChild(createChipRow('VERB (BASE FORM / V1)', FUTURE_VERBS.map((x) => x.base), state.verbIndex, (i) => { state.verbIndex = i; state.complementIndex = 0; updateBuilder(); }));
+        selectorRows.appendChild(createChipRow('COMPLEMENT / OBJECT', v.complements, state.complementIndex, (i) => { state.complementIndex = i; updateBuilder(); }));
+        selectorRows.appendChild(createChipRow('FUTURE TIME EXPRESSION (OPTIONAL)', FUTURE_TIMES, state.timeIndex, (i) => { state.timeIndex = i; updateBuilder(); }));
+      }
+
+      polarityBtns.forEach((b) => b.addEventListener('click', () => { state.polarity = b.dataset.polarity; updateBuilder(); }));
+      verbtypeBtns.forEach((b) => b.addEventListener('click', () => { state.verbType = b.dataset.verbtype; updateBuilder(); }));
+      contractBtns.forEach((b) => b.addEventListener('click', () => { state.contraction = b.dataset.contract === 'short'; updateBuilder(); }));
+      document.getElementById('cardListenBtn').addEventListener('click', () => speakText(state.plainSentence));
+      document.getElementById('copyBtn').addEventListener('click', () => {
+        try {
+          const t = document.createElement('textarea');
+          t.value = state.plainSentence;
+          t.style.position = 'fixed';
+          t.style.left = '-9999px';
+          document.body.appendChild(t);
+          t.select();
+          document.execCommand('copy');
+          document.body.removeChild(t);
+          document.getElementById('copyBtnLabel').textContent = 'Copied!';
+          showToast('Sentence copied');
+          setTimeout(() => { document.getElementById('copyBtnLabel').textContent = 'Copy'; }, 1400);
+        } catch (err) {
+          showToast('Could not copy');
+        }
+      });
+      document.getElementById('randomizeBtn').addEventListener('click', () => {
+        const r = (n) => Math.floor(Math.random() * n);
+        state.subjectIndex = r(SUBJECTS.length);
+        state.verbIndex = r(FUTURE_VERBS.length);
+        state.complementIndex = r(FUTURE_VERBS[state.verbIndex].complements.length);
+        state.timeIndex = r(FUTURE_TIMES.length);
+        updateBuilder();
+      });
+
+      // ============================================================
+      // SECTION 3: EXERCISES
+      // ============================================================
+      const practiceTabs = document.querySelectorAll('.practice-tab');
+      const practicePanels = document.querySelectorAll('.practice-panel');
+
+      function switchPractice(name) {
+        state.activePractice = name;
+        practiceTabs.forEach((btn) => {
+          const active = btn.dataset.practice === name;
+          btn.classList.toggle('bg-slate-900', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('shadow-sm', active);
+          btn.classList.toggle('bg-slate-100', !active);
+          btn.classList.toggle('text-slate-700', !active);
+          const badge = btn.querySelector('span:last-child');
+          if (badge) {
+            badge.classList.toggle('bg-white/20', active);
+            badge.classList.toggle('text-white', active);
+            badge.classList.toggle('bg-slate-200', !active);
+            badge.classList.toggle('text-slate-700', !active);
+          }
+        });
+        practicePanels.forEach((p) => p.classList.toggle('hidden', p.id !== `practice-${name}`));
+      }
+      practiceTabs.forEach((b) => b.addEventListener('click', () => switchPractice(b.dataset.practice)));
+
+      function updateProgressBadges() {
+        const done = [state.exercises.mc.submitted, state.exercises.fitb.submitted, state.exercises.scramble.submitted].filter(Boolean).length;
+        const navBadge = document.getElementById('navProgressBadge');
+        navBadge.textContent = `${done}/3`;
+        navBadge.classList.toggle('bg-emerald-500', done === 3);
+        navBadge.classList.toggle('text-white', done === 3);
+
+        document.getElementById('badge-mc').textContent = state.exercises.mc.submitted ? `${state.exercises.mc.score}/${state.exercises.mc.total}` : `${MC_QUESTIONS.length} Qs`;
+        document.getElementById('badge-fitb').textContent = state.exercises.fitb.submitted ? `${state.exercises.fitb.score}/${state.exercises.fitb.total}` : `${FITB_QUESTIONS.length} Qs`;
+        document.getElementById('badge-scramble').textContent = state.exercises.scramble.submitted ? `${state.exercises.scramble.score}/${state.exercises.scramble.total}` : `${SCRAMBLE_QUESTIONS.length} Qs`;
+      }
+
+      function renderMC() {
+        const container = document.getElementById('mcQuestionsList');
+        container.innerHTML = '';
+        const ex = state.exercises.mc;
+        MC_QUESTIONS.forEach((item, idx) => {
+          const picked = ex.answers[idx];
+          const isCorrect = ex.submitted && picked === item.ans;
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border p-4 ${ex.submitted ? (isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40') : 'border-slate-200 bg-white'}`;
+          card.innerHTML = `<p class="text-sm sm:text-base font-semibold text-slate-900 mb-3">${idx + 1}. ${escapeHtml(item.q)}</p>`;
+
+          const optsGrid = document.createElement('div');
+          optsGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+          item.opts.forEach((opt, oIdx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = opt;
+            let cls = 'pill-btn text-left px-3.5 py-2.5 rounded-xl text-sm font-medium border cursor-pointer ';
+            if (ex.submitted) {
+              btn.disabled = true;
+              if (oIdx === item.ans) cls += 'bg-emerald-600 text-white border-emerald-600 font-semibold';
+              else if (picked === oIdx && oIdx !== item.ans) cls += 'bg-rose-600 text-white border-rose-600 font-semibold';
+              else cls += 'bg-white text-slate-500 border-slate-200';
+            } else {
+              cls += picked === oIdx ? 'bg-slate-900 text-white border-slate-900 font-semibold' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+            }
+            btn.className = cls;
+            btn.addEventListener('click', () => {
+              if (ex.submitted) return;
+              ex.answers[idx] = oIdx;
+              renderMC();
+            });
+            optsGrid.appendChild(btn);
+          });
+          card.appendChild(optsGrid);
+
+          if (ex.submitted) {
+            const fb = document.createElement('p');
+            fb.className = `mt-2.5 text-xs font-medium ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+            fb.textContent = isCorrect ? `Correct! ${item.exp}` : `Incorrect. Correct answer: "${item.opts[item.ans]}". ${item.exp}`;
+            card.appendChild(fb);
+          }
+          container.appendChild(card);
+        });
+
+        const banner = document.getElementById('mcScoreBanner');
+        const submitBtn = document.getElementById('mcSubmitBtn');
+        const resetBtn = document.getElementById('mcResetBtn');
+        if (ex.submitted) {
+          banner.textContent = `Score: ${ex.score} / ${ex.total} (${Math.round((ex.score / ex.total) * 100)}%)`;
+          banner.classList.remove('hidden');
+          submitBtn.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+          submitBtn.classList.remove('hidden');
+          resetBtn.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('mcSubmitBtn').addEventListener('click', () => {
+        const ex = state.exercises.mc;
+        let score = 0;
+        MC_QUESTIONS.forEach((q, idx) => { if (ex.answers[idx] === q.ans) score++; });
+        ex.score = score;
+        ex.submitted = true;
+        renderMC();
+        updateProgressBadges();
+        showToast('Practice 1 submitted!');
+      });
+      document.getElementById('mcResetBtn').addEventListener('click', () => {
+        state.exercises.mc = { answers: {}, submitted: false, score: 0, total: MC_QUESTIONS.length };
+        renderMC();
+        updateProgressBadges();
+      });
+
+      function renderFITB() {
+        const container = document.getElementById('fitbQuestionsList');
+        container.innerHTML = '';
+        const ex = state.exercises.fitb;
+        FITB_QUESTIONS.forEach((item, idx) => {
+          const val = (ex.answers[idx] || '').trim();
+          const isCorrect = ex.submitted && item.ans.includes(val.toLowerCase());
+          const row = document.createElement('div');
+          row.className = `rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 ${ex.submitted ? (isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40') : 'border-slate-200 bg-white'}`;
+
+          const line = document.createElement('div');
+          line.className = 'text-sm sm:text-base font-medium text-slate-800 flex flex-wrap items-center gap-2';
+          line.innerHTML = `<span class="font-bold text-slate-400">${idx + 1}.</span> <span>${escapeHtml(item.before)}</span>`;
+
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.value = ex.answers[idx] || '';
+          input.placeholder = item.verb;
+          input.disabled = ex.submitted;
+          input.className = `w-44 px-3 py-1.5 rounded-lg border text-sm font-semibold focus:outline-none ${ex.submitted ? (isCorrect ? 'border-emerald-400 bg-white text-emerald-800' : 'border-rose-400 bg-white text-rose-800') : 'border-slate-300 bg-slate-50 focus:bg-white focus:border-slate-900'}`;
+          input.addEventListener('input', (e) => { ex.answers[idx] = e.target.value; });
+          line.appendChild(input);
+
+          const after = document.createElement('span');
+          after.textContent = `${item.after} (${item.verb})`;
+          line.appendChild(after);
+          row.appendChild(line);
+
+          if (ex.submitted) {
+            const fb = document.createElement('span');
+            fb.className = `text-xs font-bold shrink-0 ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+            fb.textContent = isCorrect ? 'Correct ✓' : `Answer: ${item.ans[0]}`;
+            row.appendChild(fb);
+          }
+          container.appendChild(row);
+        });
+
+        const banner = document.getElementById('fitbScoreBanner');
+        const submitBtn = document.getElementById('fitbSubmitBtn');
+        const resetBtn = document.getElementById('fitbResetBtn');
+        if (ex.submitted) {
+          banner.textContent = `Score: ${ex.score} / ${ex.total} (${Math.round((ex.score / ex.total) * 100)}%)`;
+          banner.classList.remove('hidden');
+          submitBtn.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+          submitBtn.classList.remove('hidden');
+          resetBtn.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('fitbSubmitBtn').addEventListener('click', () => {
+        const ex = state.exercises.fitb;
+        let score = 0;
+        FITB_QUESTIONS.forEach((q, idx) => {
+          if (q.ans.includes((ex.answers[idx] || '').trim().toLowerCase())) score++;
+        });
+        ex.score = score;
+        ex.submitted = true;
+        renderFITB();
+        updateProgressBadges();
+        showToast('Practice 2 submitted!');
+      });
+      document.getElementById('fitbResetBtn').addEventListener('click', () => {
+        state.exercises.fitb = { answers: {}, submitted: false, score: 0, total: FITB_QUESTIONS.length };
+        renderFITB();
+        updateProgressBadges();
+      });
+
+      function renderScramble() {
+        const container = document.getElementById('scrambleQuestionsList');
+        container.innerHTML = '';
+        const ex = state.exercises.scramble;
+        SCRAMBLE_QUESTIONS.forEach((item, idx) => {
+          const placed = ex.placed[idx];
+          const pool = ex.pools[idx];
+          const isCorrect = ex.submitted && placed.join(' ') === item.target;
+
+          const card = document.createElement('div');
+          card.className = `rounded-2xl border p-4 ${ex.submitted ? (isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40') : 'border-slate-200 bg-white'}`;
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between gap-2 mb-2.5';
+          header.innerHTML = `<span class="text-xs font-bold uppercase tracking-wider text-slate-500">Sentence ${idx + 1}</span>`;
+          if (!ex.submitted && placed.length > 0) {
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.textContent = 'Clear';
+            clearBtn.className = 'text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer';
+            clearBtn.addEventListener('click', () => {
+              ex.pools[idx] = shuffleArray(item.words.slice());
+              ex.placed[idx] = [];
+              renderScramble();
+            });
+            header.appendChild(clearBtn);
+          }
+          card.appendChild(header);
+
+          const tray = document.createElement('div');
+          tray.className = 'min-h-[46px] p-2 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50 flex flex-wrap gap-1.5 items-center mb-2.5';
+          if (placed.length === 0) {
+            tray.innerHTML = '<span class="text-xs text-slate-400 px-1">Tap word chips below to build the sentence...</span>';
+          } else {
+            placed.forEach((w, wIdx) => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.textContent = w;
+              chip.disabled = ex.submitted;
+              chip.className = 'pill-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white text-sm font-semibold cursor-pointer';
+              chip.addEventListener('click', () => {
+                if (ex.submitted) return;
+                const [removed] = ex.placed[idx].splice(wIdx, 1);
+                ex.pools[idx].push(removed);
+                renderScramble();
+              });
+              tray.appendChild(chip);
+            });
+          }
+          card.appendChild(tray);
+
+          if (!ex.submitted) {
+            const bank = document.createElement('div');
+            bank.className = 'flex flex-wrap gap-1.5';
+            pool.forEach((w, pIdx) => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.textContent = w;
+              chip.className = 'pill-btn px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-medium cursor-pointer';
+              chip.addEventListener('click', () => {
+                const [pickedWord] = ex.pools[idx].splice(pIdx, 1);
+                ex.placed[idx].push(pickedWord);
+                renderScramble();
+              });
+              bank.appendChild(chip);
+            });
+            card.appendChild(bank);
+          } else {
+            const fb = document.createElement('p');
+            fb.className = `text-xs font-semibold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}`;
+            fb.textContent = isCorrect ? 'Correct! ✓' : `Correct sentence: "${item.target}"`;
+            card.appendChild(fb);
+          }
+          container.appendChild(card);
+        });
+
+        const banner = document.getElementById('scrambleScoreBanner');
+        const submitBtn = document.getElementById('scrambleSubmitBtn');
+        const resetBtn = document.getElementById('scrambleResetBtn');
+        if (ex.submitted) {
+          banner.textContent = `Score: ${ex.score} / ${ex.total} (${Math.round((ex.score / ex.total) * 100)}%)`;
+          banner.classList.remove('hidden');
+          submitBtn.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+          submitBtn.classList.remove('hidden');
+          resetBtn.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('scrambleSubmitBtn').addEventListener('click', () => {
+        const ex = state.exercises.scramble;
+        let score = 0;
+        SCRAMBLE_QUESTIONS.forEach((q, idx) => {
+          if (ex.placed[idx].join(' ') === q.target) score++;
+        });
+        ex.score = score;
+        ex.submitted = true;
+        renderScramble();
+        updateProgressBadges();
+        showToast('Practice 3 submitted!');
+      });
+      document.getElementById('scrambleResetBtn').addEventListener('click', () => {
+        state.exercises.scramble = {
+          placed: SCRAMBLE_QUESTIONS.map(() => []),
+          pools: SCRAMBLE_QUESTIONS.map((q) => shuffleArray(q.words.slice())),
+          submitted: false,
+          score: 0,
+          total: SCRAMBLE_QUESTIONS.length,
+        };
+        renderScramble();
+        updateProgressBadges();
+      });
+
+      // ============================================================
+      // SECTION 4: RESULTS, GMAIL SEND, PDF & WHATSAPP
+      // ============================================================
+      function getCompletedSummary() {
+        const list = [];
+        if (state.exercises.mc.submitted) list.push({ name: 'Practice 1: Multiple Choice', score: state.exercises.mc.score, total: state.exercises.mc.total });
+        if (state.exercises.fitb.submitted) list.push({ name: 'Practice 2: Fill in the Blank', score: state.exercises.fitb.score, total: state.exercises.fitb.total });
+        if (state.exercises.scramble.submitted) list.push({ name: 'Practice 3: Sentence Unscramble', score: state.exercises.scramble.score, total: state.exercises.scramble.total });
+        const totalScore = list.reduce((s, x) => s + x.score, 0);
+        const totalPossible = list.reduce((s, x) => s + x.total, 0);
+        const pct = totalPossible > 0 ? Math.round((totalScore / totalPossible) * 100) : 0;
+        return { list, totalScore, totalPossible, pct };
+      }
+
+      function renderResultsTab() {
+        const sum = getCompletedSummary();
+        document.getElementById('overallScoreChip').textContent = `Overall: ${sum.totalScore} / ${sum.totalPossible} (${sum.pct}%)`;
+        const grid = document.getElementById('resultsBreakdown');
+        grid.innerHTML = '';
+        [
+          { label: 'Practice 1: Multiple Choice', data: state.exercises.mc },
+          { label: 'Practice 2: Fill in the Blank', data: state.exercises.fitb },
+          { label: 'Practice 3: Sentence Unscramble', data: state.exercises.scramble },
+        ].forEach((it) => {
+          const card = document.createElement('div');
+          card.className = `rounded-xl border p-4 ${it.data.submitted ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/60'}`;
+          card.innerHTML = `
+            <p class="text-xs font-bold text-slate-600">${escapeHtml(it.label)}</p>
+            <p class="text-xl font-extrabold mt-1 ${it.data.submitted ? 'text-emerald-800' : 'text-slate-400'}">
+              ${it.data.submitted ? `${it.data.score} / ${it.data.total}` : 'Not submitted'}
+            </p>
+            <p class="text-xs font-medium mt-0.5 ${it.data.submitted ? 'text-emerald-700' : 'text-slate-400'}">
+              ${it.data.submitted ? `${Math.round((it.data.score / it.data.total) * 100)}%` : 'Complete in Exercises'}
+            </p>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      function showSendStatus(msg, isError) {
+        const box = document.getElementById('sendStatusBox');
+        box.textContent = msg;
+        box.className = `rounded-xl p-4 text-sm font-semibold border ${isError ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}`;
+        box.classList.remove('hidden');
+      }
+
+      function validateBeforeExport() {
+        const name = document.getElementById('studentName').value.trim();
+        const sum = getCompletedSummary();
+        if (!name) {
+          showSendStatus('Please enter your full name first.', true);
+          document.getElementById('studentName').focus();
+          return null;
+        }
+        if (sum.list.length === 0) {
+          showSendStatus('Please complete and submit at least one practice exercise first.', true);
+          return null;
+        }
+        return {
+          name,
+          studentClass: document.getElementById('studentClass').value.trim() || '-',
+          studentEmail: document.getElementById('studentEmail').value.trim() || '-',
+          sum,
+        };
+      }
+
+      function collectDetailedReview() {
+        const sections = [];
+
+        if (state.exercises.mc.submitted) {
+          sections.push({
+            key: 'mc',
+            title: 'Practice 1: Multiple Choice',
+            score: state.exercises.mc.score,
+            total: state.exercises.mc.total,
+            rows: MC_QUESTIONS.map((item, idx) => {
+              const picked = state.exercises.mc.answers[idx];
+              return {
+                num: idx + 1,
+                prompt: item.q,
+                studentAns: picked !== undefined ? item.opts[picked] : '(No answer)',
+                correctAns: item.opts[item.ans],
+                ok: picked === item.ans,
+              };
+            }),
+          });
+        }
+
+        if (state.exercises.fitb.submitted) {
+          sections.push({
+            key: 'fitb',
+            title: 'Practice 2: Fill in the Blank',
+            score: state.exercises.fitb.score,
+            total: state.exercises.fitb.total,
+            rows: FITB_QUESTIONS.map((item, idx) => {
+              const raw = (state.exercises.fitb.answers[idx] || '').trim();
+              return {
+                num: idx + 1,
+                prompt: `${item.before} ___ ${item.after} (${item.verb})`,
+                studentAns: raw || '(No answer)',
+                correctAns: item.ans[0],
+                ok: item.ans.includes(raw.toLowerCase()),
+              };
+            }),
+          });
+        }
+
+        if (state.exercises.scramble.submitted) {
+          sections.push({
+            key: 'scramble',
+            title: 'Practice 3: Sentence Unscramble',
+            score: state.exercises.scramble.score,
+            total: state.exercises.scramble.total,
+            rows: SCRAMBLE_QUESTIONS.map((item, idx) => {
+              const placed = state.exercises.scramble.placed[idx] || [];
+              return {
+                num: idx + 1,
+                prompt: `Words: ${item.words.join(' / ')}`,
+                studentAns: placed.length ? placed.join(' ') : '(No answer)',
+                correctAns: item.target,
+                ok: placed.join(' ') === item.target,
+              };
+            }),
+          });
+        }
+
+        return sections;
+      }
+
+      function buildColorfulPdf(info) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 36;
+        const contentW = pageW - margin * 2;
+        let y = 0;
+
+        const palette = {
+          indigo: [79, 70, 229],
+          slate: [15, 23, 42],
+          slateMid: [71, 85, 105],
+          teal: [13, 148, 136],
+          amber: [217, 119, 6],
+          emerald: [5, 150, 105],
+          emeraldBg: [236, 253, 245],
+          rose: [225, 29, 72],
+          roseBg: [255, 241, 242],
+          lightBg: [248, 250, 252],
+          border: [226, 232, 240],
+        };
+
+        const addFooterToAllPages = () => {
+          const totalPages = doc.getNumberOfPages();
+          for (let p = 1; p <= totalPages; p++) {
+            doc.setPage(p);
+            doc.setDrawColor(...palette.border);
+            doc.setLineWidth(0.75);
+            doc.line(margin, pageH - 34, pageW - margin, pageH - 34);
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(...palette.slateMid);
+            doc.text('English House 101 by Ahmad Dahlan (Alan) — Simple Future Report', margin, pageH - 19);
+            doc.text(`Page ${p} of ${totalPages}`, pageW - margin, pageH - 19, { align: 'right' });
+          }
+        };
+
+        const ensureSpace = (needed) => {
+          if (y + needed > pageH - 52) {
+            doc.addPage();
+            y = 42;
+          }
+        };
+
+        doc.setFillColor(...palette.slate);
+        doc.rect(0, 0, pageW, 104, 'F');
+        doc.setFillColor(...palette.indigo);
+        doc.rect(0, 96, pageW, 8, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(20);
+        doc.text('Simple Future — Practice Report', margin, 44);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10.5);
+        doc.setTextColor(203, 213, 225);
+        doc.text('Interactive Lesson & Builder · English House 101 by Ahmad Dahlan (Alan)', margin, 66);
+
+        const pct = info.sum.pct;
+        const pillColor = pct >= 80 ? palette.emerald : pct >= 60 ? palette.amber : palette.indigo;
+        doc.setFillColor(...pillColor);
+        doc.roundedRect(pageW - margin - 122, 30, 122, 42, 8, 8, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text(`${info.sum.totalScore}/${info.sum.totalPossible} (${pct}%)`, pageW - margin - 61, 56, { align: 'center' });
+
+        y = 124;
+
+        const cardW = (contentW - 18) / 3;
+        const cards = [
+          { label: 'STUDENT NAME', value: info.name, accent: palette.indigo },
+          { label: 'CLASS & EMAIL', value: `${info.studentClass} · ${info.studentEmail}`, accent: palette.teal },
+          { label: 'SUBMITTED ON', value: new Date().toLocaleString(), accent: palette.amber },
+        ];
+        cards.forEach((c, idx) => {
+          const x = margin + idx * (cardW + 9);
+          doc.setFillColor(...palette.lightBg);
+          doc.setDrawColor(...palette.border);
+          doc.roundedRect(x, y, cardW, 56, 8, 8, 'FD');
+          doc.setFillColor(...c.accent);
+          doc.rect(x, y, 4, 56, 'F');
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(7.5);
+          doc.setTextColor(...palette.slateMid);
+          doc.text(c.label, x + 12, y + 18);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(9.5);
+          doc.setTextColor(...palette.slate);
+          const wrapped = doc.splitTextToSize(c.value, cardW - 20);
+          doc.text(wrapped.slice(0, 2), x + 12, y + 34);
+        });
+
+        y += 76;
+
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(12);
+        doc.setTextColor(...palette.slate);
+        doc.text('Completed Exercise Breakdown', margin, y);
+        y += 14;
+
+        info.sum.list.forEach((ex, idx) => {
+          const p = Math.round((ex.score / ex.total) * 100);
+          const barColor = idx === 0 ? palette.indigo : idx === 1 ? palette.teal : palette.amber;
+          doc.setFillColor(255, 255, 255);
+          doc.setDrawColor(...palette.border);
+          doc.roundedRect(margin, y, contentW, 40, 7, 7, 'FD');
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(...palette.slate);
+          doc.text(ex.name, margin + 12, y + 16);
+
+          doc.setFillColor(...barColor);
+          doc.roundedRect(pageW - margin - 88, y + 7, 76, 18, 9, 9, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(8.5);
+          doc.text(`${ex.score}/${ex.total} (${p}%)`, pageW - margin - 50, y + 19, { align: 'center' });
+
+          const trackX = margin + 12;
+          const trackY = y + 27;
+          const trackW = contentW - 24;
+          doc.setFillColor(...palette.border);
+          doc.roundedRect(trackX, trackY, trackW, 6, 3, 3, 'F');
+          doc.setFillColor(...barColor);
+          doc.roundedRect(trackX, trackY, Math.max(6, (trackW * p) / 100), 6, 3, 3, 'F');
+
+          y += 50;
+        });
+
+        y += 8;
+
+        const sections = collectDetailedReview();
+        sections.forEach((sec, sIdx) => {
+          ensureSpace(64);
+          const secAccent = sec.key === 'mc' ? palette.indigo : sec.key === 'fitb' ? palette.teal : palette.amber;
+
+          doc.setFillColor(...secAccent);
+          doc.roundedRect(margin, y, contentW, 26, 6, 6, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10.5);
+          doc.text(`${sec.title} — Review`, margin + 12, y + 17);
+          doc.text(`${sec.score} / ${sec.total}`, pageW - margin - 12, y + 17, { align: 'right' });
+          y += 34;
+
+          sec.rows.forEach((row) => {
+            const promptLines = doc.splitTextToSize(`${row.num}. ${row.prompt}`, contentW * 0.44);
+            const ansLines = doc.splitTextToSize(`Your: ${row.studentAns}  |  Key: ${row.correctAns}`, contentW * 0.42);
+            const rowH = Math.max(26, Math.max(promptLines.length, ansLines.length) * 12 + 10);
+            ensureSpace(rowH + 6);
+
+            doc.setFillColor(...(row.ok ? palette.emeraldBg : palette.roseBg));
+            doc.setDrawColor(...(row.ok ? [167, 243, 208] : [254, 205, 211]));
+            doc.roundedRect(margin, y, contentW, rowH, 5, 5, 'FD');
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            doc.setTextColor(...palette.slate);
+            doc.text(promptLines, margin + 8, y + 14);
+
+            doc.setTextColor(...palette.slateMid);
+            doc.text(ansLines, margin + contentW * 0.47, y + 14);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(...(row.ok ? palette.emerald : palette.rose));
+            doc.text(row.ok ? 'PASS' : 'FIX', pageW - margin - 10, y + 15, { align: 'right' });
+
+            y += rowH + 5;
+          });
+
+          if (sIdx < sections.length - 1) y += 10;
+        });
+
+        addFooterToAllPages();
+
+        const safeName = info.name.replace(/[^a-zA-Z0-9_-]+/g, '_');
+        const fileName = `Simple_Future_Report_${safeName}.pdf`;
+        const dataUri = doc.output('datauristring');
+        const base64 = dataUri.includes(',') ? dataUri.split(',')[1] : '';
+
+        return { doc, fileName, base64 };
+      }
+
+      async function postResultToGmail(info, pdfBundle, actionName) {
+        const endpoint = typeof GMAIL_ENDPOINT === 'string' ? GMAIL_ENDPOINT.trim() : '';
+        if (!endpoint) {
+          return {
+            ok: false,
+            unconfigured: true,
+            message: 'GMAIL_ENDPOINT is empty. Paste your Google Apps Script /exec URL to enable automatic email delivery.',
+          };
+        }
+
+        const payload = {
+          action: actionName,
+          lesson: 'Simple Future — Interactive Lesson & Builder',
+          studentName: info.name,
+          studentClass: info.studentClass,
+          studentEmail: info.studentEmail,
+          completedExercises: info.sum.list,
+          totalScore: info.sum.totalScore,
+          totalPossible: info.sum.totalPossible,
+          percentage: `${info.sum.pct}%`,
+          pdfFileName: pdfBundle.fileName,
+          pdfBase64: pdfBundle.base64,
+          timestamp: new Date().toISOString(),
+        };
+
+        try {
+          await fetch(endpoint, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+          });
+          return {
+            ok: true,
+            message: `Gmail submission queued (${actionName}) with attached ${pdfBundle.fileName}. Note: no-cors mode cannot read server responses, so verify in Gmail/Apps Script Executions.`,
+          };
+        } catch (err) {
+          return {
+            ok: false,
+            message: 'Could not reach the Gmail endpoint. Check your connection or Apps Script deployment.',
+          };
+        }
+      }
+
+      document.getElementById('sendGmailBtn').addEventListener('click', async () => {
+        const info = validateBeforeExport();
+        if (!info) return;
+
+        const btn = document.getElementById('sendGmailBtn');
+        const label = document.getElementById('sendGmailLabel');
+        btn.disabled = true;
+        label.textContent = 'Sending...';
+        showSendStatus('Generating PDF and sending results to your teacher...', false);
+
+        try {
+          const pdfBundle = buildColorfulPdf(info);
+          const res = await postResultToGmail(info, pdfBundle, 'send_gmail');
+          showSendStatus(res.message, !res.ok);
+        } catch (err) {
+          showSendStatus('Could not generate or send the report.', true);
+        } finally {
+          btn.disabled = false;
+          label.textContent = "Send to Teacher's Gmail";
+        }
+      });
+
+      document.getElementById('downloadPdfBtn').addEventListener('click', async () => {
+        const info = validateBeforeExport();
+        if (!info) return;
+        try {
+          const pdfBundle = buildColorfulPdf(info);
+          pdfBundle.doc.save(pdfBundle.fileName);
+          showToast('PDF Report downloaded');
+
+          const res = await postResultToGmail(info, pdfBundle, 'download_pdf');
+          showSendStatus(
+            res.ok
+              ? `PDF saved (${pdfBundle.fileName}) and ${res.message}`
+              : `PDF saved (${pdfBundle.fileName}). ${res.message}`,
+            !res.ok && !res.unconfigured
+          );
+        } catch (err) {
+          showSendStatus('Could not generate PDF report.', true);
+        }
+      });
+
+      document.getElementById('shareWhatsappBtn').addEventListener('click', async () => {
+        const info = validateBeforeExport();
+        if (!info) return;
+
+        let pdfBundle = null;
+        try {
+          pdfBundle = buildColorfulPdf(info);
+        } catch (err) {
+          showSendStatus('Could not build PDF attachment before sharing.', true);
+          return;
+        }
+
+        const lines = [
+          '*Simple Future — Practice Result*',
+          'English House 101 by Ahmad Dahlan (Alan)',
+          '',
+          `Name: ${info.name}`,
+          `Class: ${info.studentClass}`,
+          '',
+          ...info.sum.list.map((ex) => `• ${ex.name}: ${ex.score}/${ex.total} (${Math.round((ex.score / ex.total) * 100)}%)`),
+          '',
+          `*Overall: ${info.sum.totalScore}/${info.sum.totalPossible} (${info.sum.pct}%)*`,
+        ];
+        window.open(`https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener,noreferrer');
+
+        const res = await postResultToGmail(info, pdfBundle, 'share_whatsapp');
+        showSendStatus(
+          res.ok
+            ? `WhatsApp opened and ${res.message}`
+            : `WhatsApp opened. ${res.message}`,
+          !res.ok && !res.unconfigured
+        );
+      });
+
+      // Initialize app
+      updateBuilder();
+      renderMC();
+      renderFITB();
+      renderScramble();
+      updateProgressBadges();
+    })();
+  </script>
+</body>
+</html>
